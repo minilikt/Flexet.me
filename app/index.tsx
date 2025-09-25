@@ -6,7 +6,7 @@ export default function IndexScreen() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
       <Text style={{ fontSize: 24, fontWeight: 'bold' }}>Welcome</Text>
-      <Link href="/(tabs)/index">
+      <Link href="/(tabs)">
         <Text style={{ color: 'blue', margin: 8 }}>Go to Tabs</Text>
       </Link>
       <Link href="/(auth)/SignInScreen">
@@ -15,7 +15,7 @@ export default function IndexScreen() {
       <Link href="/(auth)/SignUpScreen">
         <Text style={{ color: 'blue', margin: 8 }}>Sign Up</Text>
       </Link>
-      <Link href="/(staff)/index">
+      <Link href="/(staff)">
         <Text style={{ color: 'blue', margin: 8 }}>Staff Area</Text>
       </Link>
     </View>

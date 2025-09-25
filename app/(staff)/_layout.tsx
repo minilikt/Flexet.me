@@ -1,5 +1,10 @@
 import { Stack } from 'expo-router';
+import AuthGuard from '../AuthGuard';
 
 export default function StaffLayout() {
-  return <Stack />;
+  return (
+    <AuthGuard>
+      <Stack />
+    </AuthGuard>
+  );
 }

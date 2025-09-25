@@ -58,7 +58,15 @@ export default function OnboardingScreen({ navigation }: OnboardingScreenProps) 
     ]);
     if (insertError) setError(insertError.message);
     else {
-      Alert.alert('Success', 'Your answers have been saved!');
+      // Calculate BMI: weight (kg) / (height (m))^2
+      const h = Number(height) / 100;
+      const w = Number(weight);
+      let bmi = 0;
+      if (h > 0) {
+        bmi = w / (h * h);
+      }
+      const bmiStr = bmi > 0 ? `Your BMI is ${bmi.toFixed(1)}` : 'Could not calculate BMI.';
+      Alert.alert('Success', `Your answers have been saved!\n${bmiStr}`);
       navigation?.replace?.('/(tabs)/index');
     }
     setLoading(false);

@@ -17,7 +17,7 @@ export default function AuthRedirect() {
       if (!hasOnboarding) {
         router.replace('/(auth)/OnboardingScreen');
       } else {
-        router.replace('/(tabs)/index');
+        router.replace('/(tabs)');
       }
     };
     checkOnboarding();
