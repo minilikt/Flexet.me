@@ -1,0 +1,251 @@
+// Enhanced RadarChart.js with touch support
+import React, { useMemo, useRef, useEffect, useState } from "react";
+import { View, Animated, StyleSheet, LayoutChangeEvent, Pressable } from "react-native";
+import Svg, { G, Polygon, Line, Circle, Text as SvgText } from "react-native-svg";
+
+interface RadarDataPoint {
+  key: string;
+  value: number;
+}
+
+interface RadarChartProps {
+  data: RadarDataPoint[];
+  maxValue?: number;
+  levels?: number;
+  strokeColor?: string;
+  gridColor?: string;
+  fillColor?: string;
+  labelColor?: string;
+  labelFontSize?: number;
+  labelOffset?: number;
+  backgroundColor?: string;
+  animate?: boolean;
+  animationDuration?: number;
+  style?: object;
+  aspectRatio?: number;
+  onDataPointPress?: (pointKey: string) => void;
+}
+
+const RadarChart: React.FC<RadarChartProps> = React.memo(({
+  data = [],
+  maxValue = 100,
+  levels = 5,
+  strokeColor = "#59a6ff",
+  gridColor = "rgba(255,255,255,0.15)",
+  fillColor = "rgba(59,147,255,0.9)",
+  labelColor = "#dfeeff",
+  labelFontSize = 12,
+  labelOffset = 16,
+  backgroundColor = "transparent",
+  animate = true,
+  animationDuration = 600,
+  aspectRatio = 1,
+  onDataPointPress,
+  style,
+}) => {
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const animatedScale = useRef(new Animated.Value(animate ? 0 : 1)).current;
+
+  useEffect(() => {
+    if (animate) {
+      Animated.timing(animatedScale, {
+        toValue: 1,
+        duration: animationDuration,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [animatedScale, animate, animationDuration]);
+
+  const handleLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setContainerSize({ width, height });
+  };
+
+  // Calculate chart dimensions
+  const { size, half, radius } = useMemo(() => {
+    const { width, height } = containerSize;
+    let chartSize = Math.min(width, height);
+    if (chartSize <= 0) chartSize = 100;
+    const h = chartSize / 2;
+    const r = h * 0.85;
+    return { size: chartSize, half: h, radius: r };
+  }, [containerSize]);
+
+  const angleSlice = (2 * Math.PI) / Math.max(1, data.length);
+
+  // Precompute chart elements
+  const { gridPolygons, axesLines, dataPoints, labels, touchPoints } = useMemo(() => {
+    if (size <= 0) return { gridPolygons: [], axesLines: [], dataPoints: "", labels: [], touchPoints: [] };
+    
+    const gridPolygons = [];
+    const axesLines = [];
+    const dataPoints = [];
+    const labels = [];
+    const touchPoints = [];
+
+    // Grid levels
+    for (let lvl = 1; lvl <= levels; lvl++) {
+      const r = (radius * lvl) / levels;
+      const pts = [];
+      for (let i = 0; i < data.length; i++) {
+        const angle = i * angleSlice - Math.PI / 2;
+        const x = half + r * Math.cos(angle);
+        const y = half + r * Math.sin(angle);
+        pts.push(`${x},${y}`);
+      }
+      gridPolygons.push(pts.join(" "));
+    }
+
+    // Axes lines
+    for (let i = 0; i < data.length; i++) {
+      const angle = i * angleSlice - Math.PI / 2;
+      const x = half + radius * Math.cos(angle);
+      const y = half + radius * Math.sin(angle);
+      axesLines.push({ x, y });
+    }
+
+    // Data points and touch points
+    for (let i = 0; i < data.length; i++) {
+      const value = Math.max(0, Math.min(maxValue, data[i].value ?? 0));
+      const r = (value / maxValue) * radius;
+      const angle = i * angleSlice - Math.PI / 2;
+      const x = half + r * Math.cos(angle);
+      const y = half + r * Math.sin(angle);
+      dataPoints.push(`${x},${y}`);
+      
+      // Store touch points for interaction
+      touchPoints.push({
+        key: data[i].key,
+        x,
+        y,
+        angle,
+        value
+      });
+    }
+
+    // Labels
+    for (let i = 0; i < data.length; i++) {
+      const angle = i * angleSlice - Math.PI / 2;
+      const x = half + (radius + labelOffset) * Math.cos(angle);
+      const y = half + (radius + labelOffset) * Math.sin(angle);
+      let anchor: "start" | "middle" | "end" = "middle";
+      if (Math.cos(angle) > 0.3) anchor = "start";
+      else if (Math.cos(angle) < -0.3) anchor = "end";
+      labels.push({ x, y, label: data[i].key, anchor });
+    }
+
+    return { 
+      gridPolygons, 
+      axesLines, 
+      dataPoints: dataPoints.join(" "),
+      labels,
+      touchPoints
+    };
+  }, [data, size, half, radius, angleSlice, levels, maxValue, labelOffset]);
+
+  const svgStyle = {
+    transform: [{ scale: animatedScale }],
+  };
+
+  return (
+    <View 
+      style={[
+        styles.container, 
+        { backgroundColor, aspectRatio },
+        style
+      ]}
+      onLayout={handleLayout}
+    >
+      {size > 0 && (
+        <Animated.View style={[styles.center, svgStyle]}>
+          <Svg width={size} height={size}>
+            <G>
+              {/* Grid rings */}
+              {gridPolygons.map((pts, idx) => (
+                <Polygon
+                  key={`grid-${idx}`}
+                  points={pts}
+                  fill="none"
+                  stroke={gridColor}
+                  strokeWidth={1}
+                />
+              ))}
+
+              {/* Axes */}
+              {axesLines.map((line, i) => (
+                <Line
+                  key={`axis-${i}`}
+                  x1={half}
+                  y1={half}
+                  x2={line.x}
+                  y2={line.y}
+                  stroke={gridColor}
+                  strokeWidth={1}
+                />
+              ))}
+
+              {/* Center dot */}
+              <Circle cx={half} cy={half} r={2} fill={gridColor} />
+
+              {/* Data shape */}
+              <Polygon
+                points={dataPoints}
+                fill={fillColor}
+                stroke={strokeColor}
+                strokeWidth={2}
+                opacity={0.95}
+              />
+            </G>
+
+            {/* Labels */}
+            {labels.map((l, idx) => (
+              <SvgText
+                key={`label-${idx}`}
+                x={l.x}
+                y={l.y}
+                fontSize={labelFontSize}
+                fill={labelColor}
+                textAnchor={l.anchor}
+                alignmentBaseline="middle"
+              >
+                {l.label}
+              </SvgText>
+            ))}
+          </Svg>
+          
+          {/* Touch targets for data points */}
+          {touchPoints.map((point, index) => (
+            <Pressable
+              key={`touch-${index}`}
+              style={{
+                position: 'absolute',
+                left: point.x - 15,
+                top: point.y - 15,
+                width: 30,
+                height: 30,
+                borderRadius: 15,
+                backgroundColor: 'transparent',
+              }}
+              onPress={() => onDataPointPress && onDataPointPress(point.key)}
+            />
+          ))}
+        </Animated.View>
+      )}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    minWidth: 100,
+    minHeight: 100,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+export default RadarChart;
