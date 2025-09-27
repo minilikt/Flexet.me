@@ -47,9 +47,6 @@ export function SignInForm() {
     router.push('/(auth)/SignUpScreen');
   }
 
-  function handleVerifyEmailNav() {
-    router.push('/(auth)/VerifyEmailScreen');
-  }
 
   return (
     <View className="gap-6">
@@ -110,16 +107,12 @@ export function SignInForm() {
               <Text className="text-sm underline underline-offset-4">Sign up</Text>
             </Pressable>
           </Text>
-          <Text className="text-center text-sm mt-2">
-            <Pressable onPress={handleVerifyEmailNav}>
-              <Text className="text-xs underline underline-offset-4">Verify your email</Text>
-            </Pressable>
-          </Text>
-          <View className="flex-row items-center">
+          
+          {/* <View className="flex-row items-center">
             <Separator className="flex-1" />
             <Text className="text-muted-foreground px-4 text-sm">or</Text>
             <Separator className="flex-1" />
-          </View>
+          </View> */}
           {/* <SocialConnections /> */}
         </CardContent>
       </Card>

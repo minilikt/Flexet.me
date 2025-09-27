@@ -26,7 +26,7 @@ export default function SignUpScreen() {
     if (error) setError(error.message);
     else {
       setSuccess('Check your email for the confirmation code!');
-      router.push({ pathname: '/(modals)/verify-email', params: { email } });
+      router.push({ pathname: '/(auth)/verify-email', params: { email } });
     }
     setLoading(false);
   };

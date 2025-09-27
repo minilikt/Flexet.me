@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
+import { LanguageToggle } from '../../components/language-toggle';
 import { supabase } from '../../lib/supabase';
+import { translations } from '@/lib/translations';
+import { useLanguage } from '@/lib/language';
 
 export default function HomeTab() {
   const [name, setName] = useState('');
@@ -25,13 +28,16 @@ export default function HomeTab() {
     };
     fetchName();
   }, []);
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <LanguageToggle />
       {loading ? (
         <ActivityIndicator size="large" />
       ) : (
-        <Text style={{ fontSize: 22, fontWeight: 'bold' }}>Welcome, {name}!</Text>
+        <Text style={{ fontSize: 22, fontWeight: 'bold' }}>{t.welcome}, {name}!</Text>
       )}
     </View>
   );
