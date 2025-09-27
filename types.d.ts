@@ -40,9 +40,18 @@ export interface WorkoutSession {
 
 // Component Props Interface
 export interface ExerciseScreenProps {
-  className?: string;
   session: WorkoutSession;
-  onBack?: () => void;
+  onBack: () => void;
+  onFinish: () => Promise<void>;
+  onSetComplete: (setId: number) => void;
+  onAddSet: () => void;
+  onTimerAdjust: (adjustment: number) => void;
+  onSkipRest: () => void;
+  onExerciseSelect: (exerciseId: string) => void;
+  onExerciseRemove: (exerciseId: string) => void;
+  onExerciseRename: (exerciseId: string, newName: string) => void;
+  saving: boolean;
+  status: Record<string, 'finished' | 'unfinished'>;
 }
 
 export interface WorkoutSet {

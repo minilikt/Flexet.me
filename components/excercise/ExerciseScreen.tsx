@@ -63,6 +63,8 @@ export interface ExerciseScreenProps {
   className?: string;
   session: WorkoutSession;
   onBack?: () => void;
+  status?: Record<string, 'finished' | 'unfinished'>;
+  saving?: boolean;
   onFinish?: () => void;
   onSetComplete?: (setId: number) => void;
   onAddSet?: () => void;

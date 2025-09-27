@@ -1,9 +1,10 @@
 import { supabase } from './supabase';
 
-export async function saveUserWorkoutStatus({ userId, date, status }: {
+export async function saveUserWorkoutStatus({ userId, date, status, time }: {
   userId: string;
   date: string; // YYYY-MM-DD
   status: Record<string, 'finished' | 'unfinished'>;
+  time?: number;
 }) {
   const { error } = await supabase
     .from('user_workouts')
@@ -12,6 +13,7 @@ export async function saveUserWorkoutStatus({ userId, date, status }: {
         user_id: userId,
         workout_date: date,
         status,
+        time,
       },
   ], { onConflict: 'user_id,workout_date' });
   return { error };

@@ -15,7 +15,20 @@ Globe, Shield, Download, FileText,
 Info, HelpCircle, MessageCircle,
 Trash2, LogOut
 } from 'lucide-react-native';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useTheme, getThemeStyles } from '@/lib/ThemeContext';
+
+
 export default function SettingsScreen() {
   const { width: screenWidth } = useWindowDimensions();
   const isTablet = screenWidth > 768;
@@ -27,7 +40,34 @@ export default function SettingsScreen() {
     { key: 'system', label: 'Follow System', icon: Smartphone },
   ];
 
+ function AlertDialogDemo({ title, description, onConfirm }: any) {
+  const [open, setOpen] = React.useState(false);
 
+    return (
+      <AlertDialog>
+        <AlertDialogTrigger>
+          <Text>Are you sure you want to logout?</Text>
+        </AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+      <AlertDialogDescription>
+        This action cannot be undone. This will permanently delete your account and remove
+        your data from our servers.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>
+        <Text>Cancel</Text>
+      </AlertDialogCancel>
+      <AlertDialogAction>
+        <Text>Continue</Text>
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+);
+}
 const settingsData = [
   {
     section: 'Appearance',
@@ -80,7 +120,7 @@ const settingsData = [
         title: 'Sign Out', 
         onPress: () => Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Sign Out', style: 'destructive', onPress: () => router.replace('/') }
+          { text: 'Sign Out', style: 'destructive', onPress: () => AlertDialogDemo({ title: 'Sign Out', description: 'Are you sure you want to sign out?', onConfirm: () => router.replace('/') }) }
         ]),
         icon: LogOut
       },

@@ -1,9 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/lib/supabase';
+import { saveUserWorkoutStatus, getUserWorkoutStatus } from '@/lib/user-workout';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { formatTime } from '@/lib/utils';
 import { WorkoutSession } from '@/types';
 import ExerciseScreen from '@/components/excercise/ExerciseScreen';
+
+function getToday() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 const initialSession: WorkoutSession = {
   id: '1',
@@ -59,28 +65,69 @@ const initialSession: WorkoutSession = {
 };
 
 export default function ExercisePage() {
-  
   const [workoutSeconds, setWorkoutSeconds] = useState(80);
   const [restSeconds, setRestSeconds] = useState(125);
   const [session, setSession] = useState<WorkoutSession>(initialSession);
+  const [status, setStatus] = useState<Record<string, 'finished' | 'unfinished'>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      setUserId(user.id);
+      const today = getToday();
+      const { status: savedStatus } = await getUserWorkoutStatus({ userId: user.id, date: today });
+      if (savedStatus) setStatus(savedStatus);
+      else {
+        // Default: all unfinished
+        const defaultStatus: Record<string, 'finished' | 'unfinished'> = {};
+        [session.currentExercise, ...session.upcomingExercises].forEach(w => { defaultStatus[w.name] = 'unfinished'; });
+        setStatus(defaultStatus);
+      }
+      setLoading(false);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleBack = useCallback(() => {
     console.log('Back pressed');
   }, []);
 
-  const handleFinish = useCallback(() => {
-    console.log('Finish workout pressed');
-  }, []);
+  const handleFinish = useCallback(async () => {
+    if (!userId) return;
+    setSaving(true);
+    await saveUserWorkoutStatus({ userId, date: getToday(), status, time: workoutSeconds });
+    setSaving(false);
+    console.log('Finish workout pressed and status/time saved');
+    // Redirect to home (assuming navigation is available)
+    if (typeof window !== 'undefined' && window.location) {
+      window.location.href = '/';
+    }
+    // If using React Navigation, replace above with navigation.navigate('Home');
+  }, [userId, status, workoutSeconds]);
 
   const handleSetComplete = useCallback((setId: number) => {
     setSession(prev => {
       const updatedSets = prev.currentExercise.sets.map(set =>
         set.id === setId ? { ...set, isCompleted: !set.isCompleted } : set
       );
-      
       const completedSets: number = updatedSets.filter((set) => set.isCompleted).length;
       const shouldActivateRest = setId === updatedSets.find(set => !set.isCompleted)?.id;
-
+      // If all sets completed, mark exercise as finished
+      if (completedSets === updatedSets.length) {
+        setStatus(prevStatus => ({
+          ...prevStatus,
+          [prev.currentExercise.name]: 'finished',
+        }));
+      } else {
+        setStatus(prevStatus => ({
+          ...prevStatus,
+          [prev.currentExercise.name]: 'unfinished',
+        }));
+      }
       return {
         ...prev,
         currentExercise: {
@@ -144,7 +191,11 @@ export default function ExercisePage() {
             })),
           completedSets: 0
         };
-        
+        // Update status for new current exercise
+        setStatus(prevStatus => ({
+          ...prevStatus,
+          [newCurrent.name]: 'unfinished',
+        }));
         return {
           ...prev,
           currentExercise: newCurrent,
@@ -164,11 +215,26 @@ export default function ExercisePage() {
       ...prev,
       upcomingExercises: prev.upcomingExercises.filter(ex => ex.id !== exerciseId)
     }));
+    setStatus(prevStatus => {
+      const newStatus = { ...prevStatus };
+      // Remove status for deleted exercise
+      Object.keys(newStatus).forEach(name => {
+        if (name === exerciseId) delete newStatus[name];
+      });
+      return newStatus;
+    });
   }, []);
 
   const handleExerciseRename = useCallback((exerciseId: string, newName: string) => {
     setSession(prev => {
       if (prev.currentExercise.id === exerciseId) {
+        // Update status key for current exercise
+        setStatus(prevStatus => {
+          const newStatus = { ...prevStatus };
+          newStatus[newName] = newStatus[prev.currentExercise.name] || 'unfinished';
+          delete newStatus[prev.currentExercise.name];
+          return newStatus;
+        });
         return {
           ...prev,
           currentExercise: {
@@ -177,7 +243,6 @@ export default function ExercisePage() {
           }
         };
       }
-      
       return {
         ...prev,
         upcomingExercises: prev.upcomingExercises.map(ex =>
@@ -202,13 +267,11 @@ export default function ExercisePage() {
     const interval = setInterval(() => {
       setWorkoutSeconds(prev => prev + 1);
     }, 1000);
-
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     if (!session.restTimer.isActive || restSeconds <= 0) return;
-
     const interval = setInterval(() => {
       setRestSeconds(prev => {
         if (prev <= 1) {
@@ -224,9 +287,12 @@ export default function ExercisePage() {
         return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(interval);
   }, [session.restTimer.isActive, restSeconds]);
+
+  if (loading) {
+    return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><StatusBar style="light" /><Text>Loading...</Text></View>;
+  }
 
   return (
     <View className="flex-1 bg-gray-900">
@@ -242,6 +308,8 @@ export default function ExercisePage() {
         onExerciseSelect={handleExerciseSelect}
         onExerciseRemove={handleExerciseRemove}
         onExerciseRename={handleExerciseRename}
+        status={status}
+        saving={saving}
       />
     </View>
   );

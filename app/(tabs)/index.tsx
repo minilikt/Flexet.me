@@ -1,13 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  Image,
-  TouchableOpacity,
   ScrollView,
-  useWindowDimensions,
-  LayoutChangeEvent,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getThemeStyles, useTheme } from '@/lib/ThemeContext';
@@ -17,10 +12,12 @@ import ActionCardsSection from '@/components/Home/ActionCardsSection';
 import WeeklyActivitySection from '@/components/Home/WeeklyActivitySection';
 import GymsSection from '@/components/Home/GymSection';
 
+import { supabase } from "@/lib/supabase";
+
 // Mock data for the component
 const MOCK_DATA = {
   user: {
-    name: 'Amos',
+    name: '',
     avatar: 'https://api.builder.io/api/v1/image/assets/TEMP/c51b93a9c1d87f5900c3ef61952d1f593099c134?width=96',
     greeting: 'Good morning.',
   },
@@ -118,6 +115,19 @@ export default function HomePage({
 }: HomePageProps) {
   const { isDarkMode } = useTheme();
   const theme = getThemeStyles(isDarkMode);
+  const [userName, setUserName] = useState('');
+
+  useEffect(() => {
+    const fetchUserName = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      // Prefer name from auth user metadata
+      if (user.user_metadata?.name) setUserName(user.user_metadata.name);
+      else if (user.email) setUserName(user.email);
+      else setUserName('User');
+    };
+    fetchUserName();
+  }, []);
 
   return (
     <SafeAreaView
@@ -132,7 +142,7 @@ export default function HomePage({
         <View style={{ paddingHorizontal: 16, gap: 36, paddingTop: 16 }}>
           {/* Header */}
           <Header
-            user={ { name: "Amos", avatar: data?.user?.avatar || '', greeting: data?.user?.greeting || '' } }
+            user={{ name: userName || 'User', avatar: data?.user?.avatar || '', greeting: data?.user?.greeting || '' }}
           />
 
           {/* Today's Activity */}
