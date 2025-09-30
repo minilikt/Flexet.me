@@ -39,7 +39,7 @@ export function VerifyEmailForm({ email }: { email: string }) {
       setError(error.message || 'Invalid code.');
     } else {
       // Success: go to onboarding or home
-      router.replace('/');
+      router.replace('/(auth)/OnboardingScreen');
     }
     setLoading(false);
   }

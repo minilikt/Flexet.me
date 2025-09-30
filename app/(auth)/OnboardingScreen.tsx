@@ -56,6 +56,27 @@ export default function OnboardingScreen({ navigation }: OnboardingScreenProps) 
         workoutdays,
       },
     ]);
+    try {
+      await supabase.functions.invoke('create-plan', {
+        body: {
+          user_id: user.id,
+          gender,
+          maingoal,
+          age: Number(age),
+          height: Number(height),
+          weight: Number(weight),
+          sleeptime: Number(sleeptime),
+          waterintake: Number(waterintake),
+          traininglevel,
+          preferance,
+          workoutdays,
+        },
+      });
+    } catch (e) {
+      setError('An unexpected error occurred.');
+      setLoading(false);
+      return;
+    }
     if (insertError) setError(insertError.message);
     else {
       // Calculate BMI: weight (kg) / (height (m))^2

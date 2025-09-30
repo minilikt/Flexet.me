@@ -27,6 +27,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useTheme, getThemeStyles } from '@/lib/ThemeContext';
+import { supabase } from '@/lib/supabase';
 
 
 export default function SettingsScreen() {
@@ -39,35 +40,19 @@ export default function SettingsScreen() {
     { key: 'dark', label: 'Dark Mode', icon: Moon },
     { key: 'system', label: 'Follow System', icon: Smartphone },
   ];
+  const [logoutDialogOpen, setLogoutDialogOpen] = React.useState(false);
 
- function AlertDialogDemo({ title, description, onConfirm }: any) {
-  const [open, setOpen] = React.useState(false);
-
-    return (
-      <AlertDialog>
-        <AlertDialogTrigger>
-          <Text>Are you sure you want to logout?</Text>
-        </AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-      <AlertDialogDescription>
-        This action cannot be undone. This will permanently delete your account and remove
-        your data from our servers.
-      </AlertDialogDescription>
-    </AlertDialogHeader>
-    <AlertDialogFooter>
-      <AlertDialogCancel>
-        <Text>Cancel</Text>
-      </AlertDialogCancel>
-      <AlertDialogAction>
-        <Text>Continue</Text>
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
-);
-}
+  const handleLogout = () => {
+    setLogoutDialogOpen(true);
+    supabase.auth.signOut()
+      .then(() => {
+      setLogoutDialogOpen(true);
+      })
+      .catch((error) => {
+      Alert.alert('Error', error.message);
+      });
+  };
+ 
 const settingsData = [
   {
     section: 'Appearance',
@@ -109,20 +94,6 @@ const settingsData = [
           { text: 'Delete', style: 'destructive' }
         ]),
         icon: Trash2
-      },
-    ]
-  },
-  {
-    section: 'Log Out',
-    items: [
-      { 
-        id: 10, 
-        title: 'Sign Out', 
-        onPress: () => Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Sign Out', style: 'destructive', onPress: () => AlertDialogDemo({ title: 'Sign Out', description: 'Are you sure you want to sign out?', onConfirm: () => router.replace('/') }) }
-        ]),
-        icon: LogOut
       },
     ]
   }
@@ -244,6 +215,32 @@ const settingsData = [
           />
         ) : null
       )}
+      <SettingItem
+        title="Sign Out"
+        onPress={handleLogout}
+        Icon={LogOut}
+      />
+      <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+        <AlertDialogTrigger>
+          {/* Trigger can be empty since we're controlling open manually */}
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to sign out?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action will log you out of your account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Text>Cancel</Text>
+            </AlertDialogCancel>
+            <AlertDialogAction onPress={() => router.replace('/')}>
+              <Text>Continue</Text>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </View>
   ))}
 </ScrollView>

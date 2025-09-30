@@ -12,7 +12,7 @@ export default function SignUpScreen() {
   const [success, setSuccess] = useState('');
   const router = useRouter();
 
-  const handleSignUp = async () => {
+  const handleSignUp: () => Promise<void> = async () => {
     setLoading(true);
     setError('');
     setSuccess('');

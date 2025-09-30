@@ -16,8 +16,8 @@ export default function Layout() {
     <LanguageProvider>
       <ThemeProvider>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-  <Slot />
-  <ChatbotDrawer />
+        <Slot />
+        <ChatbotDrawer />
         <PortalHost />
       </ThemeProvider>
     </LanguageProvider>
