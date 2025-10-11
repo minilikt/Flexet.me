@@ -13,6 +13,7 @@ import WeeklyActivitySection from '@/components/Home/WeeklyActivitySection';
 import GymsSection from '@/components/Home/GymSection';
 
 import { supabase } from "@/lib/supabase";
+import { Link } from 'expo-router';
 
 // Mock data for the component
 const MOCK_DATA = {
@@ -144,6 +145,7 @@ export default function HomePage({
           <Header
             user={{ name: userName || 'User', avatar: data?.user?.avatar || '', greeting: data?.user?.greeting || '' }}
           />
+          <Link href="/example" style={{ marginTop: 8 }}>example page</Link>
 
           {/* Today's Activity */}
           <TodayActivitySection data={data.todayActivity} />

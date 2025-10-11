@@ -32,7 +32,7 @@ export function ChatbotDrawer() {
   return (
     <>
       <TouchableOpacity
-        style={{ position: 'absolute', right: 24, bottom: 32, zIndex: 1000, backgroundColor: '#fff', borderRadius: 32, padding: 12, elevation: 4, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8 }}
+        style={{ position: 'absolute', right: 24, bottom: 80, zIndex: 1000, backgroundColor: '#fff', borderRadius: 32, padding: 12, elevation: 4, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8 }}
         onPress={() => setOpen(true)}
         activeOpacity={0.8}
       >
