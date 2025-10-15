@@ -36,4 +36,10 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   { id: 6, title: 'Select weight', component: 'Weight' },
   { id: 7, title: 'Select goal weight', component: 'GoalWeight' },
   { id: 8, title: 'How much sleep do you get?', component: 'Sleep' },
+  { id: 9, title: 'Water intake', component: 'WaterIntake' },
+  { id: 10, title: 'Training level', component: 'TrainingLevel' },
+  { id: 11, title: 'Workout days', component: 'WorkoutDays' },
+  { id: 12, title: 'Creating plan', component: 'Progress' },
+  { id: 13, title: 'Body metrics', component: 'Summary' },
+  { id: 14, title: 'Complete', component: 'Complete' },
 ];

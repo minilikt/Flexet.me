@@ -13,16 +13,16 @@ import { SleepStep } from './steps/SleepStep';
 import { TrainingLevelStep } from './steps/TrainingLevelStep';
 import { WaterIntakeStep } from './steps/WaterIntakeStep';
 // import { PreferencesStep } from './steps/PreferencesStep';
-// import { WorkoutDaysStep } from './steps/WorkoutDaysStep';
-// import { SummaryStep } from './steps/SummaryStep';
-// import { ProgressStep } from './steps/ProgressStep';
-// import { CompleteStep } from './steps/CompleteStep';
+import { WorkoutDaysStep } from './steps/WorkoutDaysStep';
+import { ProgressStep } from './steps/ProgressStep';
+import { SummaryStep } from './steps/SummaryStep';
+import { CompleteStep } from './steps/CompleteStep';
 
 interface OnboardingContainerProps {
   navigation: any;
 }
 
-const TOTAL_STEPS = 15;
+const TOTAL_STEPS = 14;
 
 export function OnboardingContainer({ navigation }: OnboardingContainerProps) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -87,14 +87,14 @@ export function OnboardingContainer({ navigation }: OnboardingContainerProps) {
         return <TrainingLevelStep {...commonProps} />;
       // case 11:
       //   return <PreferencesStep {...commonProps} />;
-      // case 12:
-      //   return <WorkoutDaysStep {...commonProps} />;
-      // case 13:
-      //   return <ProgressStep {...commonProps} />;
-      // case 14:
-      //   return <SummaryStep {...commonProps} />;
-      // case 15:
-      //   return <CompleteStep {...commonProps} />;
+      case 11:
+        return <WorkoutDaysStep {...commonProps} />;
+      case 12:
+        return <ProgressStep {...commonProps} />;
+      case 13:
+        return <SummaryStep {...commonProps} />;
+      case 14:
+        return <CompleteStep {...commonProps} />;
       default:
         return <PreferredNameStep {...commonProps} />;
     }
@@ -107,8 +107,8 @@ export function OnboardingContainer({ navigation }: OnboardingContainerProps) {
         currentStep={currentStep} 
         totalSteps={TOTAL_STEPS}
         onBack={goToPreviousStep}
-        showSkip={currentStep < 13}
-        onSkip={() => goToStep(13)}
+        showSkip={currentStep < 12}
+        onSkip={() => goToStep(12)}
       />
       {renderStep()}
     </View>

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
   Animated,
   NativeSyntheticEvent,
   NativeScrollEvent,
@@ -20,7 +19,6 @@ interface WheelPickerProps<T> {
   itemHeight?: number;
   visibleItems?: number;
 }
-
 export function WheelPicker<T>({
   items,
   getLabel = (item: T) => String(item),
@@ -32,26 +30,31 @@ export function WheelPicker<T>({
   itemHeight = 50,
   visibleItems = 7,
 }: WheelPickerProps<T>) {
-  const initialSelected = selectedItem || items[0];
-  const [selected, setSelected] = useState<T>(initialSelected);
-  const [currentValue, setCurrentValue] = useState<T>(initialSelected);
-
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
-  // Scroll to initial selected item
-  useEffect(() => {
-    const initialIndex = items.indexOf(initialSelected);
-    scrollViewRef.current?.scrollTo({ y: initialIndex * itemHeight, animated: false });
-  }, []);
+  const [selected, setSelected] = useState<T>(selectedItem || items[0]);
+  const [currentValue, setCurrentValue] = useState<T>(selected);
 
-  // Snap to nearest item
+  const [initialized, setInitialized] = useState(false);
+  
+  // Scroll to initial item only once
+  useEffect(() => {
+    if (!initialized) {
+      const index = items.indexOf(selected);
+      if (index >= 0) {
+        scrollViewRef.current?.scrollTo({ y: index * itemHeight, animated: false });
+        onValueChange?.(selected);
+      }
+      setInitialized(true);
+    }
+  }, [initialized, items, selected]);
+
   const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = event.nativeEvent.contentOffset.y;
     let index = Math.round(y / itemHeight);
     index = Math.max(0, Math.min(index, items.length - 1));
     const newValue = items[index];
-
     scrollViewRef.current?.scrollTo({ y: index * itemHeight, animated: true });
 
     if (newValue !== selected) {
@@ -60,7 +63,6 @@ export function WheelPicker<T>({
     }
   };
 
-  // Update live value while scrolling
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = event.nativeEvent.contentOffset.y;
     let index = Math.round(y / itemHeight);
@@ -113,14 +115,13 @@ export function WheelPicker<T>({
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
-
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <Text style={{ color: '#fff', fontSize: 24, textAlign: 'center', marginBottom: 20 }}>{title}</Text>
       <View style={{ height: visibleItems * itemHeight, justifyContent: 'center', alignItems: 'center' }}>
         {/* Overlay lines */}
-        <View style={[styles.overlay, { height: itemHeight }]}>
-          <View style={styles.line} />
-          <View style={styles.line} />
+        <View style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: itemHeight, justifyContent: 'center' }}>
+          <View style={{ height: 2, backgroundColor: activeColor, marginVertical: itemHeight / 2 }} />
+          <View style={{ height: 2, backgroundColor: activeColor, marginVertical: itemHeight / 2 }} />
         </View>
 
         <Animated.ScrollView
@@ -131,10 +132,10 @@ export function WheelPicker<T>({
           onMomentumScrollEnd={onScrollEnd}
           onScrollEndDrag={onScrollEnd}
           scrollEventThrottle={16}
-          onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-            { useNativeDriver: false, listener: onScroll }
-          )}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+            useNativeDriver: false,
+            listener: onScroll,
+          })}
           contentContainerStyle={{
             paddingTop: ((visibleItems - 1) / 2) * itemHeight,
             paddingBottom: ((visibleItems - 1) / 2) * itemHeight,
@@ -144,16 +145,9 @@ export function WheelPicker<T>({
         </Animated.ScrollView>
       </View>
 
-      {/* Show live selected value */}
-      <Text style={styles.selectedText}>Selected: {getLabel(currentValue)}</Text>
+      <Text style={{ color: '#fff', textAlign: 'center', fontSize: 18, marginTop: 16 }}>
+        Selected: {getLabel(currentValue)}
+      </Text>
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 24, backgroundColor: '#111', justifyContent: 'center' },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#fff', textAlign: 'center', marginBottom: 24 },
-  overlay: { position: 'absolute', top: '50%', left: 0, right: 0, justifyContent: 'center', transform: [{ translateY: -25 }] },
-  line: { height: 2, backgroundColor: '#60a5fa', marginVertical: 25 / 2 },
-  selectedText: { color: '#fff', textAlign: 'center', fontSize: 18, marginVertical: 16 },
-});
+};

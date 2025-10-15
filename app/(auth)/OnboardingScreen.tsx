@@ -13,10 +13,10 @@ import { TrainingLevelStep } from '@/components/onboarding/steps/TrainingLevelSt
 import { WaterIntakeStep } from '@/components/onboarding/steps/WaterIntakeStep';
 import { OnboardingHeader } from '@/components/onboarding//OnboardingHeader';
 // import { PreferencesStep } from '@/components/onboarding/steps/PreferencesStep';
-// import { WorkoutDaysStep } from '@/components/onboarding/steps/WorkoutDaysStep';
-// import { SummaryStep } from '@/components/onboarding/steps/SummaryStep';
-// import { ProgressStep } from '@/components/onboarding/steps/ProgressStep';
-// import { CompleteStep } from '@/components/onboarding/steps/CompleteStep';
+import { WorkoutDaysStep } from '@/components/onboarding/steps/WorkoutDaysStep';
+import { SummaryStep } from '@/components/onboarding/steps/SummaryStep';
+import { ProgressStep } from '@/components/onboarding/steps/ProgressStep';
+import { CompleteStep } from '@/components/onboarding/steps/CompleteStep';
 
 interface OnboardingContainerProps {
   navigation: any;
@@ -85,16 +85,17 @@ export default function OnboardingScreen({ navigation }: OnboardingContainerProp
         return <WaterIntakeStep {...commonProps} />;
       case 10:
         return <TrainingLevelStep {...commonProps} />;
-      // case 11:
-      //   return <PreferencesStep {...commonProps} />;
-      // case 12:
-      //   return <WorkoutDaysStep {...commonProps} />;
-      // case 13:
-      //   return <ProgressStep {...commonProps} />;
-      // case 14:
-      //   return <SummaryStep {...commonProps} />;
-      // case 15:
-      //   return <CompleteStep {...commonProps} />;
+      case 11:
+        // return <PreferencesStep {...commonProps} />;
+        return <WorkoutDaysStep {...commonProps} />;
+      case 12:
+        return <WorkoutDaysStep {...commonProps} />;
+      case 13:
+        return <ProgressStep {...commonProps} />;
+      case 14:
+        return <SummaryStep {...commonProps} />;
+      case 15:
+        return <CompleteStep {...commonProps} />;
       default:
         return <PreferredNameStep {...commonProps} />;
     }
@@ -103,13 +104,15 @@ export default function OnboardingScreen({ navigation }: OnboardingContainerProp
   return (
     <View className="flex-1 bg-black">
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
-      <OnboardingHeader 
-        currentStep={currentStep} 
-        totalSteps={TOTAL_STEPS}
-        onBack={goToPreviousStep}
-        showSkip={currentStep < 13}
-        onSkip={() => goToStep(13)}
-      />
+      {/* {currentStep < 13 && ( */}
+        <OnboardingHeader 
+          currentStep={currentStep} 
+          totalSteps={TOTAL_STEPS}
+          onBack={goToPreviousStep}
+          showSkip={currentStep < 13}
+          onSkip={() => goToStep(13)}
+        />
+      {/* )} */}
       {renderStep()}
     </View>
   );
