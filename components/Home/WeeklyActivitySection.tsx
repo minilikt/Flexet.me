@@ -2,15 +2,17 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { useTheme, getThemeStyles } from '@/lib/ThemeContext';
 import WeeklyDayItem from './WeeklyDayItem';
+import { TouchableOpacity } from 'react-native';
 
 interface WeeklyActivitySectionProps {
   data: {
     days: string[];
     activeStates: boolean[];
   };
+  onDayPress?: (index: number) => void;
 }
 
-export default function WeeklyActivitySection({ data }: WeeklyActivitySectionProps) {
+export default function WeeklyActivitySection({ data, onDayPress }: WeeklyActivitySectionProps) {
   const { isDarkMode } = useTheme();
   const theme = getThemeStyles(isDarkMode);
 
@@ -40,7 +42,9 @@ export default function WeeklyActivitySection({ data }: WeeklyActivitySectionPro
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {data.days.map((day, index) => (
-          <WeeklyDayItem key={index} day={day} isActive={data.activeStates[index]} />
+          <TouchableOpacity key={index} onPress={() => onDayPress && onDayPress(index)} activeOpacity={0.7}>
+            <WeeklyDayItem day={day} isActive={data.activeStates[index]} />
+          </TouchableOpacity>
         ))}
       </View>
     </View>

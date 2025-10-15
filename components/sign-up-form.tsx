@@ -54,7 +54,7 @@ export function SignUpForm({
   }
 
   return (
-    <View className="gap-6">
+    <View className="gap-6  w-full px-4 sm:px-0">
       <Card className="border-border/0 sm:border-border shadow-none sm:shadow-sm sm:shadow-black/5">
         <CardHeader>
           <CardTitle className="text-center text-xl sm:text-left">{t.createAccount}</CardTitle>
@@ -121,12 +121,12 @@ export function SignUpForm({
               <Text className="text-sm underline underline-offset-4">{t.signIn}</Text>
             </Pressable>
           </Text>
-          <View className="flex-row items-center">
+          {/* <View className="flex-row items-center">
             <Separator className="flex-1" />
             <Text className="text-muted-foreground px-4 text-sm">{t.or}</Text>
             <Separator className="flex-1" />
           </View>
-          <SocialConnections />
+          <SocialConnections /> */}
         </CardContent>
       </Card>
     </View>

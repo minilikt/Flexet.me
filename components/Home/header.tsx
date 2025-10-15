@@ -13,9 +13,19 @@ interface HeaderProps {
 export default function Header({ user }: HeaderProps) {
   const { isDarkMode } = useTheme();
   const theme = getThemeStyles(isDarkMode);
+  const hour = new Date().getHours();
 
+  // Determine greeting
+  let greeting;
+  if (hour < 12) {
+    greeting = 'Good morning';
+  } else if (hour < 18) {
+    greeting = 'Good afternoon';
+  } else {
+    greeting = 'Good evening';
+  }
   return (
-    <View className="flex-row justify-between items-center">
+    <View className="flex-row justify-between items-center top-8">
       {/* Profile Section */}
       <View className="flex-row items-center">
         <Image
@@ -30,7 +40,7 @@ export default function Header({ user }: HeaderProps) {
             <Text style={{ color: theme.text, fontSize: 32, fontWeight: '700' }}>,</Text>
           </View>
           <Text style={{ color: theme.textSecondary, fontSize: 15, fontWeight: '400' }}>
-            {user.greeting}
+            {greeting}
           </Text>
         </View>
       </View>

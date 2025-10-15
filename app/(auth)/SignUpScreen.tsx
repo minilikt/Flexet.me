@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useRouter } from 'expo-router';
 import { SignUpForm } from '../../components/sign-up-form';
+import { View } from 'react-native';
 
 export default function SignUpScreen() {
   const [username, setUsername] = useState('');
@@ -32,6 +33,8 @@ export default function SignUpScreen() {
   };
 
   return (
+    <View className='items-center justify-center flex-1 bg-black '>
+
     <SignUpForm
       username={username}
       email={email}
@@ -44,6 +47,7 @@ export default function SignUpScreen() {
       error={error}
       success={success}
       onNavigateToSignIn={() => router.replace('/(auth)/SignInScreen')}
-    />
+      />
+      </View>
   );
 }

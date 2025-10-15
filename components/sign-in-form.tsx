@@ -49,7 +49,7 @@ export function SignInForm() {
 
 
   return (
-    <View className="gap-6">
+    <View className="gap-6 flex-1 w-full px-4 sm:px-0 justify-center">
       <Card className="border-border/0 sm:border-border shadow-none sm:shadow-sm sm:shadow-black/5">
         <CardHeader>
           <CardTitle className="text-center text-xl sm:text-left">Sign in to your app</CardTitle>
